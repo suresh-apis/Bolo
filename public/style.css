@@ -79,7 +79,9 @@ h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; }
 .note.bad { background: #fde8e6; border-color: var(--alert); }
 
 /* ---- mic ---- */
-.controls { display: flex; justify-content: center; margin: 14px 0 6px; }
+.controls { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 14px 0 6px; }
+.stop { min-height: 56px; padding: 0 24px; font: inherit; font-weight: 700; cursor: pointer; border-radius: var(--radius); background: #fff; color: var(--alert); border: 3px solid var(--alert); }
+.stop[hidden] { display: none; }
 .mic {
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   width: 124px; height: 124px; border-radius: 50%; cursor: pointer;
@@ -93,7 +95,7 @@ h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; }
 @keyframes pulse { 50% { transform: scale(1.04); } }
 body.big .mic { width: 170px; height: 170px; font-size: 1.15rem; }
 
-.demo-row { text-align: center; margin: 4px 0 0; }
+.demo-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; margin: 4px 0 0; }
 button.link { background: none; border: 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; min-height: 44px; padding: 0 12px; cursor: pointer; }
 .done { display: flex; gap: 10px; margin: 16px 0 4px; }
 .done[hidden], .note[hidden] { display: none; }
