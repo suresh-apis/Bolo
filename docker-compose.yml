@@ -1,0 +1,18 @@
+# Start the whole app with one command:   docker compose up --build
+# Then open:                              http://localhost:3000
+# No keys and no .env file are needed. The optional AI helper stays off unless ANTHROPIC_API_KEY is set.
+services:
+  bol-slip:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-claude-sonnet-5-5}"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
