@@ -98,6 +98,7 @@
     fails: 0, sound: true, demo: false, demoQueue: [], llm: false,
     gen: 0, // bumps on every restart so old async callbacks do nothing
     listening: false,
+    paused: false, // true after the person presses Stop
   };
 
   // ---------- small UI helpers ----------
@@ -107,7 +108,8 @@
     el.dataset.state = s;
     el.textContent = STATUS_TEXT[s];
     $('mic').dataset.state = s;
-    $('mic-label').textContent = s === 'listening' ? 'Listening' : state.mode === 'idle' ? 'Start' : 'Speak';
+    $('mic-label').textContent = s === 'listening' ? 'Listening' : state.paused ? 'Resume' : state.mode === 'idle' ? 'Start' : 'Speak';
+    $('stop').hidden = state.mode === 'idle' || state.paused;
   }
   const caption = (who, text) => { $(who === 'app' ? 'cap-app' : 'cap-you').textContent = text || '\u00A0'; };
   function note(msg, bad) {
@@ -227,7 +229,7 @@
   }
 
   function listen() {
-    if (state.demo || state.mode === 'idle') return;
+    if (state.demo || state.mode === 'idle' || state.paused) return;
     if (!SR) {
       setStatus('idle');
       note('This browser cannot hear speech. Open the app in Chrome, or type below.', true);
@@ -326,7 +328,7 @@
     cancelAudio();
     state.gen++;
     state.fields = {}; state.pending = null; state.cur = null; state.fails = 0;
-    state.mode = 'ask';
+    state.mode = 'ask'; state.paused = false;
     document.body.classList.remove('big');
     note(''); caption('you', ''); render();
     checkVoice();
@@ -425,6 +427,7 @@
 
   async function handle(text, conf = 1) {
     if (state.mode === 'idle' || !text) return;
+    if (state.paused) { note('Paused. Press the mic to continue.'); return; }
     if (state.mode === 'ask' && !state.cur) return; // still greeting
     cancelAudio();
     setStatus('thinking');
@@ -469,15 +472,36 @@
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
     note('');
     checkVoice();
-    if (state.cur && (state.mode === 'ask' || state.mode === 'confirm' || state.mode === 'confirmLarge')) { cancelAudio(); ask(state.cur); }
+    if (state.cur && !state.paused && (state.mode === 'ask' || state.mode === 'confirm' || state.mode === 'confirmLarge')) { cancelAudio(); ask(state.cur); }
   }
 
   function leaveDemo() { state.demo = false; state.demoQueue = []; }
+
+  /** Stop: silence the app, stop the mic, cancel anything pending. Nothing speaks again until Resume. */
+  function stopAll() {
+    if (state.mode === 'idle') return;
+    leaveDemo();
+    state.gen++;
+    cancelAudio();
+    state.paused = true;
+    setStatus('idle');
+    caption('app', 'Paused. Press the mic to continue.');
+  }
+  /** Resume: ask the current question again (or the review hint if the slip is done). */
+  function resume() {
+    state.paused = false;
+    state.gen++;
+    note('');
+    if (state.mode === 'ask' && !state.cur) return next();
+    if (state.mode === 'review') { setStatus('idle'); return say(S().reviewHint); }
+    ask(state.cur);
+  }
 
   document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
   $('mic').addEventListener('click', () => {
     if (state.mode === 'idle') { leaveDemo(); return start(); }
+    if (state.paused) return resume();
     if (state.demo) return;
     if (state.listening) { stopListening(); setStatus('idle'); return; }
     // Pressing the mic while the app is talking interrupts it.
@@ -501,6 +525,10 @@
 
   $('sound').addEventListener('change', (e) => { state.sound = e.target.checked; if (!state.sound && synth) synth.cancel(); });
   $('demo').addEventListener('click', runDemo);
+  $('stop').addEventListener('click', stopAll);
+  // Switching to another app or tab must never leave the voice talking in the background.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); });
+  window.addEventListener('pagehide', () => { if (synth) synth.cancel(); });
   $('print').addEventListener('click', () => window.print());
   $('again').addEventListener('click', () => { leaveDemo(); start(); });
 
