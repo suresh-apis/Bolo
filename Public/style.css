@@ -1,0 +1,128 @@
+/* Bol Slip - style.css
+   Idea: the slip is the hero. A ruled paper slip on a quiet desk; one marigold mic button is the only loud thing.
+   Palette: pen-ink blue, paper, desk grey, marigold (action), green (done), red (problems). No external fonts or files. */
+:root {
+  --ink: #14304f;
+  --ink-soft: #46607c;
+  --paper: #fcfdfe;
+  --desk: #e6ecf2;
+  --rule: #a9bccf;
+  --marigold: #f5b50a;
+  --marigold-dark: #c98f00;
+  --go: #16794c;
+  --alert: #b42318;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.desk { max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
+
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; }
+.tag { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+.status {
+  flex: none; padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+  background: #fff; border: 2px solid var(--rule); color: var(--ink-soft); white-space: nowrap;
+}
+.status[data-state="listening"] { border-color: var(--alert); color: var(--alert); }
+.status[data-state="listening"]::before { content: "\25CF  "; }
+.status[data-state="thinking"] { border-color: var(--ink); color: var(--ink); }
+.status[data-state="speaking"] { border-color: var(--go); color: var(--go); }
+
+.lang { display: flex; gap: 8px; margin: 14px 0; }
+.lang-btn {
+  flex: 1; min-height: 52px; font: inherit; font-weight: 600; font-size: 1.05rem; cursor: pointer;
+  background: #fff; color: var(--ink); border: 2px solid var(--rule); border-radius: var(--radius);
+}
+.lang-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ---- the slip ---- */
+.slip {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 14px 16px 18px;
+  box-shadow: 0 1px 0 var(--rule), 0 8px 20px rgba(20, 48, 79, 0.08);
+}
+.slip-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 0.95rem; }
+.slip-head strong { font-size: 1.1rem; }
+.row { display: grid; grid-template-columns: 1fr; padding: 9px 0 6px 10px; border-bottom: 1px solid var(--rule); border-left: 4px solid transparent; transition: border-color 0.2s; }
+.row label { font-size: 0.8rem; color: var(--ink-soft); }
+.row output { display: block; min-height: 1.6em; font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.row .num { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.row.active { border-left-color: var(--marigold); background: rgba(245, 181, 10, 0.08); }
+.row.filled output { color: var(--ink); }
+.row.pending output { font-style: italic; color: var(--ink-soft); }
+.row.flash { animation: flash 0.9s ease-out; }
+@keyframes flash { from { background: rgba(22, 121, 76, 0.22); } to { background: transparent; } }
+.amount output.num { font-size: 1.6rem; }
+.amount .words { font-size: 0.95rem; font-weight: 500; color: var(--ink-soft); }
+.sign { margin-top: 26px; padding-top: 6px; border-top: 1px solid var(--ink); font-size: 0.8rem; color: var(--ink-soft); text-align: right; }
+
+/* ---- conversation ---- */
+.talk { margin: 16px 0 6px; }
+.line { display: grid; grid-template-columns: 48px 1fr; gap: 8px; margin: 6px 0; align-items: baseline; }
+.line span { font-size: 0.85rem; color: var(--ink-soft); }
+.line b { font-weight: 600; }
+.line.app b { color: var(--ink); font-size: 1.12rem; }
+.line.you b { color: var(--go); }
+.note { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff4d6; border: 1px solid var(--marigold-dark); font-size: 0.95rem; }
+.note.bad { background: #fde8e6; border-color: var(--alert); }
+
+/* ---- mic ---- */
+.controls { display: flex; justify-content: center; margin: 14px 0 6px; }
+.mic {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 124px; height: 124px; border-radius: 50%; cursor: pointer;
+  background: var(--marigold); color: var(--ink); border: 4px solid var(--ink);
+  font: inherit; font-weight: 700; font-size: 1rem;
+  box-shadow: 0 6px 0 var(--ink);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.mic:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.mic[data-state="listening"] { background: var(--alert); color: #fff; border-color: #6e130c; box-shadow: 0 6px 0 #6e130c; animation: pulse 1.3s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+body.big .mic { width: 170px; height: 170px; font-size: 1.15rem; }
+
+.demo-row { text-align: center; margin: 4px 0 0; }
+button.link { background: none; border: 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; min-height: 44px; padding: 0 12px; cursor: pointer; }
+.done { display: flex; gap: 10px; margin: 16px 0 4px; }
+.done[hidden], .note[hidden] { display: none; }
+button.solid, button.ghost, #send {
+  flex: 1; min-height: 52px; font: inherit; font-weight: 600; cursor: pointer; border-radius: var(--radius); padding: 0 16px;
+}
+button.solid { background: var(--go); color: #fff; border: 2px solid var(--go); }
+button.ghost { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+#send { flex: none; background: var(--ink); color: #fff; border: 2px solid var(--ink); }
+
+.more { margin-top: 18px; background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 14px; }
+.more summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+.typed { display: flex; gap: 8px; margin: 10px 0; }
+.typed input { flex: 1; min-height: 48px; font: inherit; padding: 0 12px; border: 2px solid var(--rule); border-radius: 10px; min-width: 0; }
+.opts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.opts .ghost { flex: none; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.chk input { width: 22px; height: 22px; }
+.badge { margin: 10px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mic, .row.flash { animation: none !important; transition: none; } }
+
+/* ---- print: only the slip, black on white ---- */
+@media print {
+  body { background: #fff; }
+  .top, .lang, .talk, .controls, .done, .more { display: none !important; }
+  .desk { max-width: none; padding: 0; }
+  .slip { box-shadow: none; border: 2px solid #000; border-radius: 0; }
+  .row { border-left: 0; background: none !important; }
+  .row.active { background: none; }
+}
