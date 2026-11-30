@@ -60,8 +60,12 @@
         <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11h-2Z"/></svg>
         <span id="mic-label">Start</span>
       </button>
+      <button id="stop" class="stop" type="button" hidden>Stop</button>
     </div>
-    <p class="demo-row"><button id="demo" type="button" class="link">Watch the demo (no mic needed)</button></p>
+    <p class="demo-row">
+      <label class="chk"><input id="sound" type="checkbox" checked> Voice replies</label>
+      <button id="demo" type="button" class="link">Watch the demo (no mic needed)</button>
+    </p>
 
     <div id="done-actions" class="done" hidden>
       <button id="print" type="button" class="solid">Print or save as PDF</button>
@@ -73,9 +77,6 @@
       <div class="typed">
         <input id="typed" type="text" inputmode="text" autocomplete="off" placeholder="Type what you would say">
         <button id="send" type="button">Send</button>
-      </div>
-      <div class="opts">
-        <label class="chk"><input id="sound" type="checkbox" checked> Voice replies</label>
       </div>
       <p id="llm-badge" class="badge"></p>
     </details>
